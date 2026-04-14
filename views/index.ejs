@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetWatch Pro &mdash; Network Operations Center</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">&#9670;</span>
+        <span class="logo-text">NetWatch <span class="logo-accent">Pro</span></span>
+      </div>
+      <nav class="main-nav">
+        <a href="/" class="nav-link active">Dashboard</a>
+        <a href="#diagnostics" class="nav-link">Diagnostics</a>
+        <a href="#admin" class="nav-link">Admin</a>
+      </nav>
+      <div class="user-badge <% if (role === 'admin') { %>badge-admin<% } else { %>badge-guest<% } %>">
+        <span class="badge-dot"></span>
+        <span class="badge-label"><%= role.toUpperCase() %></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <h1>Network Operations Center</h1>
+    <p class="hero-sub">
+      Real-time diagnostics and infrastructure monitoring.
+      Logged in as <strong><%= role %></strong>.
+    </p>
+  </section>
+
+  <main class="main-content">
+
+    <!-- ===== STATUS CARDS ===== -->
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon green">&#9679;</span>
+          System Status
+        </div>
+        <div class="stat-row"><span class="stat-label">Uptime</span><span class="stat-val green">99.98%</span></div>
+        <div class="stat-row"><span class="stat-label">CPU Load</span><span class="stat-val">14%</span></div>
+        <div class="stat-row"><span class="stat-label">Memory</span><span class="stat-val">3.1 / 16 GB</span></div>
+        <div class="stat-row"><span class="stat-label">Active Sessions</span><span class="stat-val">7</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon blue">&#9679;</span>
+          Network Activity
+        </div>
+        <div class="stat-row"><span class="stat-label">Avg Latency</span><span class="stat-val">12 ms</span></div>
+        <div class="stat-row"><span class="stat-label">Packets In</span><span class="stat-val">1.4 M</span></div>
+        <div class="stat-row"><span class="stat-label">Packets Out</span><span class="stat-val">1.2 M</span></div>
+        <div class="stat-row"><span class="stat-label">Dropped</span><span class="stat-val red">0.02%</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon yellow">&#9679;</span>
+          Services
+        </div>
+        <div class="stat-row"><span class="stat-label">nginx</span><span class="stat-val green">running</span></div>
+        <div class="stat-row"><span class="stat-label">postgres</span><span class="stat-val green">running</span></div>
+        <div class="stat-row"><span class="stat-label">redis</span><span class="stat-val green">running</span></div>
+        <div class="stat-row"><span class="stat-label">syslogd</span><span class="stat-val green">running</span></div>
+      </div>
+    </div>
+
+    <!-- ===== COMMAND CENTER / DIAGNOSTICS ===== -->
+    <div id="diagnostics" class="card card-full">
+      <div class="card-header">
+        <span class="card-icon cyan">&#9670;</span>
+        Command Center &mdash; Network Diagnostics
+      </div>
+      <p class="card-desc">Enter a hostname or IP address to run a connectivity check.</p>
+
+      <form class="ping-form" action="/ping" method="POST">
+        <div class="form-row">
+          <label for="target" class="form-label">Target Host / IP Address</label>
+          <div class="input-group">
+            <input
+              type="text"
+              id="target"
+              name="target"
+              class="form-input"
+              placeholder="e.g. 8.8.8.8 or google.com"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="submit" class="btn-run">&#9654; Run Diagnostic</button>
+          </div>
+        </div>
+      </form>
+
+      <% if (output !== null) { %>
+      <div class="terminal-box">
+        <div class="terminal-header">
+          <span class="term-dot red-dot"></span>
+          <span class="term-dot yellow-dot"></span>
+          <span class="term-dot green-dot"></span>
+          <span class="term-title">diagnostic output</span>
+        </div>
+        <pre class="terminal-output"><%= output %></pre>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- ===== ADMIN PANEL ===== -->
+    <div id="admin" class="card card-full">
+
+      <% if (role === 'admin') { %>
+        <!-- ADMIN VIEW: Secret Admin Panel -->
+        <div class="card-header">
+          <span class="card-icon green">&#9670;</span>
+          Secret Admin Panel
+          <span class="admin-label">ADMIN ACCESS GRANTED</span>
+        </div>
+        <p class="card-desc">Welcome, administrator. Elevated access confirmed.</p>
+        <div class="flag-box">
+          <div class="flag-label">&#127937; FLAG CAPTURED</div>
+          <div class="flag-value"><%= flag %></div>
+        </div>
+        <div class="admin-notes">
+          <p><strong>Audit log:</strong> Admin session started. All actions are recorded.</p>
+          <p><strong>Privilege level:</strong> FULL &mdash; user_role=admin cookie verified.</p>
+        </div>
+
+      <% } else { %>
+        <!-- GUEST VIEW: Locked Admin Panel -->
+        <div class="card-header">
+          <span class="card-icon red">&#9670;</span>
+          Admin Panel
+          <span class="locked-label">&#128274; ACCESS DENIED</span>
+        </div>
+        <div class="locked-panel">
+          <div class="lock-icon">&#128274;</div>
+          <p class="lock-title">Administrator Access Required</p>
+          <p class="lock-desc">
+            Your current role is <code>guest</code>. This panel is restricted to administrators.
+          </p>
+        </div>
+
+      <% } %>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>NetWatch Pro v2.4.1 &mdash; Network Operations Platform &mdash; Internal Use Only</p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+services:
+  challenge5:
+    build: .
+    ports:
+      - "3005:3005"
