@@ -6,7 +6,7 @@ const path = require('path');
 const app = express();
 const PORT = 3005;
 
-const FLAG = 'CTF{c00k13s_4nd_c0mm4nds_4r3_d4ng3r0us}';
+const FLAG = 'flag{c00k13s_4nd_c0mm4nds_4r3_d4ng3r0us}';
 
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
